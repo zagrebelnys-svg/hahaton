@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Хакатоны.про — Календарь чемпионатов и тренажер реальных кейсов по IT</title>
+  <meta name="description" content="Онлайн-календарь хакатонов, ИТ-чемпионатов и тренажер командных спринтов на реальных задачах от ведущих компаний.">
+  
+  <!-- Tailwind CSS & FontAwesome -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+  
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #000000;
+      --muted: #555555;
+      --hint: #888888;
+      --accent: #ffdd00;
+      --accent-dark: #e6c700;
+      --green: #22c55e;
+      --surface: #f5f5f5;
+      --nearBlack: #111111;
+      --border: #e5e5e5;
+      --font-display: 'Inter', -apple-system, 'SF Pro Display', system-ui, sans-serif;
+      --font-body: 'Inter', -apple-system, 'SF Pro Text', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Menlo', monospace;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f0f0f0; }
+    ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #aaa; }
+
+    /* Карточки и поверхности */
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      transition: all 0.25s ease;
+    }
+    .card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+      transform: translateY(-2px);
+    }
+
+    .glass-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .grid-pattern {
+      background-image:
+        linear-gradient(rgba(0, 0, 0, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.045) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* Кнопки из дизайн-системы */
+    .btn-primary {
+      background: var(--accent);
+      color: #000000;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 10px 24px;
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-primary:hover {
+      background: var(--accent-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(255, 221, 0, 0.4);
+    }
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary-dark {
+      background: transparent;
+      color: #000000;
+      border: 1.5px solid #000000;
+      border-radius: 999px;
+      padding: 9px 22px;
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-secondary-dark:hover {
+      background: #000000;
+      color: #ffffff;
+    }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-ghost:hover {
+      border-color: #000000;
+      background: #ffffff;
+    }
+
+    /* Поля ввода */
+    .form-input {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 16px;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .form-input:focus {
+      border-color: #000000;
+      box-shadow: 0 0 0 3px rgba(255, 221, 0, 0.35);
+    }
+    .form-input::placeholder {
+      color: var(--hint);
+    }
+
+    select.form-input {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='%23555'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+    }
+
+    input[type="checkbox"] {
+      accent-color: #000000;
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    /* Типографика и бейджи */
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .badge-active {
+      background: #ffdd00;
+      color: #000000;
+      border: 2px solid #000000;
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      font-family: var(--font-mono);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-sprint {
+      background: #111111;
+      color: #ffdd00;
+      border: 2px solid #111111;
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      font-family: var(--font-mono);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-archived {
+      background: rgba(0, 0, 0, 0.05);
+      color: var(--hint);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      font-family: var(--font-mono);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tag-yellow {
+      background: var(--accent);
+      color: #000000;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      padding: 3px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .tag-tech {
+      background: var(--surface);
+      color: #222222;
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      padding: 3px 10px;
+      border-radius: 8px;
+    }
+
+    .nav-tab {
+      position: relative;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      border-radius: 999px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nav-tab:hover {
+      color: #000000;
+      background: var(--surface);
+    }
+    .nav-tab.active {
+      color: #000000;
+      background: var(--accent);
+      font-weight: 700;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeInUp 0.4s ease forwards;
+    }
+
+    .hairline {
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Пульсирующая точка статуса */
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+      animation: pulseGreen 2s infinite;
+    }
+    @keyframes pulseGreen {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+      70% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ВЕРХНЯЯ НАВИГАЦИОННАЯ ПАНЕЛЬ -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#e5e5e5]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        
+        <!-- Логотип -->
+        <a href="#" onclick="switchView('catalog'); return false;" class="flex items-center gap-2.5 shrink-0 group">
+          <div class="w-9 h-9 rounded-xl bg-[#ffdd00] border-2 border-black flex items-center justify-center font-black text-base tracking-tighter transition-transform group-hover:scale-105">
+            Х/П
+          </div>
+          <div class="flex flex-col">
+            <span class="font-extrabold text-base tracking-tight leading-none text-black">ХАКАТОНЫ.ПРО</span>
+            <span class="text-[10px] font-mono font-semibold text-[#666666] tracking-wider uppercase mt-0.5">Календарь & Арена</span>
+          </div>
+        </a>
+          <a href="#developers-footer" class="hidden xl:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-100 hover:bg-[#ffdd00] border border-neutral-200 text-[11px] font-mono text-neutral-700 hover:text-black transition" title="Загребельный Станислав, Лумазходжиев Амир, Оморбеков Ислам, Юбурова Рамиля • Поддержка: omorbekov_i@iuca.kg">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>Dev: Загребельный С., Лумазходжиев А., Оморбеков И., Юбурова Р.</span></a>
+        <!-- Навигационные вкладки (Desktop) -->
+        <nav class="hidden md:flex items-center gap-1.5 bg-[#f5f5f5] p-1 rounded-full border border-[#e5e5e5]">
+          <button onclick="switchView('catalog')" id="nav-catalog" class="nav-tab active">
+            <i class="fa-regular fa-calendar-check mr-1.5"></i>Все события
+          </button>
+          <button onclick="switchView('arena')" id="nav-arena" class="nav-tab">
+            <i class="fa-solid fa-stopwatch mr-1.5"></i>Тренажер спринтов
+            <span id="active-sprint-dot" class="hidden inline-block w-2 h-2 rounded-full bg-[#22c55e] ml-1"></span>
+          </button>
+          <button onclick="switchView('teams')" id="nav-teams" class="nav-tab">
+            <i class="fa-solid fa-users mr-1.5"></i>Поиск команды, потому что я не имею команду
+          </button>
+          <button onclick="switchView('my')" id="nav-my" class="nav-tab">
+            <i class="fa-solid fa-bookmark mr-1.5"></i>Мои заявки
+            <span id="my-count-badge" class="ml-1 px-1.5 py-0.2 text-[11px] font-mono bg-black text-white rounded-full">0</span>
+          </button>
+        </nav>
+
+        <!-- Кнопка действия -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="openSubmitModal()" class="btn-primary text-xs sm:text-sm py-2 px-4">
+            <i class="fa-solid fa-plus"></i>
+            <span class="hidden sm:inline">Предложить хакатон</span>
+            <span class="sm:hidden">Добавить</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Навигация для мобильных устройств -->
+      <div class="flex md:hidden items-center gap-1.5 overflow-x-auto pb-2.5 pt-1 no-scrollbar">
+        <button onclick="switchView('catalog')" id="m-nav-catalog" class="nav-tab active text-xs py-1.5 px-3">События</button>
+        <button onclick="switchView('arena')" id="m-nav-arena" class="nav-tab text-xs py-1.5 px-3">Тренажер</button>
+        <button onclick="switchView('teams')" id="m-nav-teams" class="nav-tab text-xs py-1.5 px-3">Команды</button>
+        <button onclick="switchView('my')" id="m-nav-my" class="nav-tab text-xs py-1.5 px-3">
+          Заявки (<span id="m-my-count-badge">0</span>)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ОСНОВНОЙ КОНТЕНТ -->
+  <main id="app-main">
+    
+    <!-- ========================================================= -->
+    <!-- РАЗДЕЛ 1: КАТАЛОГ ХАКАТОНОВ И РЕАЛЬНЫХ КЕЙСОВ              -->
+    <!-- ========================================================= -->
+    <section id="view-catalog" class="block">
+      <!-- Hero-секция с сеткой -->
+      <div class="grid-pattern border-b border-[#e5e5e5]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+          <div class="max-w-3xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#e5e5e5] shadow-xs mb-4">
+              <span class="pulse-dot"></span>
+              <span class="eyebrow text-black">ПРАКТИКА В РЕАЛЬНЫХ УСЛОВИЯХ • БЕЗ ИГРУШЕЧНЫХ ЗАДАЧ</span>
+            </div>
+            
+            <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-black leading-[1.12] mb-4">
+              Хакатоны, чемпионаты и <span class="bg-[#ffdd00] px-2 py-0.5 rounded-lg inline-block">боевые спринты</span> по IT
+            </h1>
+            
+            <p class="text-base sm:text-lg text-[#555555] leading-relaxed mb-7 max-w-2xl">
+              Не симулятор ради галочки, а реальная среда для командной разработки: подавайте заявки на актуальные турниры с призовыми фондами, собирайте сквад по ролям или проходите архивные брифы бигтеха на таймере с проверкой по критериям жюри.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <button onclick="document.getElementById('catalog-controls').scrollIntoView({behavior:'smooth'})" class="btn-primary">
+                <i class="fa-solid fa-fire"></i> Выбрать хакатон
+              </button>
+              <button onclick="startSprintById(2)" class="btn-secondary-dark">
+                <i class="fa-solid fa-terminal"></i> Запустить 48ч кейс-спринт
+              </button>
+            </div>
+          </div>
+
+          <!-- Статистика платформы -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-10">
+            <div class="glass-card p-4">
+              <div class="eyebrow mb-1">Открыта регистрация</div>
+              <div class="text-2xl sm:text-3xl font-black text-black flex items-center gap-2">
+                <span id="stat-active">6</span>
+                <span class="text-xs font-mono font-semibold text-[#16a34a] bg-[#dcfce7] px-2 py-0.5 rounded-full">LIVE</span>
+              </div>
+            </div>
+            <div class="glass-card p-4">
+              <div class="eyebrow mb-1">Кейсы в тренажере</div>
+              <div class="text-2xl sm:text-3xl font-black text-black" id="stat-cases">4</div>
+            </div>
+            <div class="glass-card p-4">
+              <div class="eyebrow mb-1">Ищут команду сейчас, потому что лошары</div>
+              <div class="text-2xl sm:text-3xl font-black text-black" id="stat-teams">148 <span class="text-sm font-normal text-[#555]">чел.</span></div>
+            </div>
+            <div class="glass-card p-4">
+              <div class="eyebrow mb-1">Призовой фонд сезона</div>
+              <div class="text-2xl sm:text-3xl font-black text-black">14.8 <span class="text-sm font-bold text-[#555]">млн ₽</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Фильтры и поиск -->
+      <div id="catalog-controls" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-4">
+        <div class="bg-[#f5f5f5] border border-[#e5e5e5] rounded-2xl p-4 sm:p-5">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <!-- Поиск -->
+            <div class="md:col-span-5 relative">
+              <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-[#888888] text-sm"></i>
+              <input 
+                type="text" 
+                id="search-input" 
+                oninput="renderCatalog()"
+                placeholder="Поиск по названию, стеку (Python, LLM, React) или компании..." 
+                class="form-input pl-10"
+              >
+            </div>
+
+            <!-- Направление -->
+            <div class="md:col-span-3">
+              <select id="filter-category" onchange="renderCatalog()" class="form-input">
+                <option value="all">Все направления</option>
+                <option value="AI / ML">AI / ML и Data Science</option>
+                <option value="Разработка">Backend / Fullstack разработка</option>
+                <option value="Дизайн / UX">Дизайн и Продукт</option>
+                <option value="Кибербезопасность">Кибербезопасность / CTF</option>
+              </select>
+            </div>
+
+            <!-- Формат -->
+            <div class="md:col-span-2">
+              <select id="filter-format" onchange="renderCatalog()" class="form-input">
+                <option value="all">Любой формат</option>
+                <option value="Онлайн">Онлайн</option>
+                <option value="Офлайн">Офлайн</option>
+                <option value="Гибрид">Гибрид</option>
+              </select>
+            </div>
+
+            <!-- Режим / Статус -->
+            <div class="md:col-span-2">
+              <select id="filter-status" onchange="renderCatalog()" class="form-input">
+                <option value="all">Все статусы</option>
+                <option value="active">Идет регистрация</option>
+                <option value="sprint">Тренажер (Кейс-спринт)</option>
+                <option value="archived">Архив</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Быстрые теги-фильтры -->
+          <div class="flex flex-wrap items-center justify-between gap-3 mt-4 pt-3 border-t border-[#e5e5e5]">
+            <div class="flex flex-wrap items-center gap-1.5" id="quick-pills">
+              <button onclick="setQuickStatus('all')" data-status="all" class="quick-pill px-3 py-1 rounded-full text-xs font-bold bg-black text-white cursor-pointer">Все</button>
+              <button onclick="setQuickStatus('active')" data-status="active" class="quick-pill px-3 py-1 rounded-full text-xs font-semibold bg-white border border-[#e5e5e5] text-[#555] hover:border-black cursor-pointer">🔥 Идет регистрация</button>
+              <button onclick="setQuickStatus('sprint')" data-status="sprint" class="quick-pill px-3 py-1 rounded-full text-xs font-semibold bg-white border border-[#e5e5e5] text-[#555] hover:border-black cursor-pointer">⚡ Доступны в тренажере</button>
+              <button onclick="setQuickStatus('archived')" data-status="archived" class="quick-pill px-3 py-1 rounded-full text-xs font-semibold bg-white border border-[#e5e5e5] text-[#555] hover:border-black cursor-pointer">Архив задач</button>
+            </div>
+            <div class="text-xs font-mono text-[#666666]">
+              Найдено событий: <strong id="results-count" class="text-black">0</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Сетка карточек хакатонов -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-16">
+        <div id="events-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Карточки рендерятся через JS -->
+        </div>
+
+        <!-- Пустое состояние -->
+        <div id="empty-catalog" class="hidden text-center py-16 bg-[#f5f5f5] rounded-2xl border border-[#e5e5e5]">
+          <div class="w-12 h-12 rounded-full bg-white border border-[#e5e5e5] flex items-center justify-center mx-auto mb-3 text-lg">
+            <i class="fa-solid fa-filter-circle-xmark text-[#888]"></i>
+          </div>
+          <h3 class="text-lg font-bold text-black mb-1">По вашему запросу ничего не найдено</h3>
+          <p class="text-sm text-[#555555] mb-4">Попробуйте сбросить фильтры или изменить поисковый запрос</p>
+          <button onclick="resetFilters()" class="btn-secondary-dark text-xs py-2 px-4">Сбросить фильтры</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- РАЗДЕЛ 2: ТРЕНАЖЕР РЕАЛЬНЫХ КЕЙСОВ (SPRINT WORKSPACE)       -->
+    <!-- ========================================================= -->
+    <section id="view-arena" class="hidden">
+      <div class="grid-pattern border-b border-[#e5e5e5]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <div class="eyebrow mb-1">РАБОЧЕЕ ПРОСТРАНСТВО КОМАНДНОГО СПРИНТА</div>
+              <h2 class="text-2xl sm:text-3xl font-black text-black tracking-tight">Тренажер реальных кейсов</h2>
+              <p class="text-sm text-[#555555] mt-1">Выберите кейс, распределите роли в команде, контролируйте дедлайн и проверьте MVP по чек-листу жюри.</p>
+            </div>
+            
+            <!-- Выбор кейса -->
+            <div class="flex flex-wrap items-center gap-2.5">
+              <select id="sprint-case-selector" onchange="selectSprintCase(this.value)" class="form-input max-w-xs font-semibold">
+                <!-- Заполняется из JS -->
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-16">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          
+          <!-- Левая колонка: Бриф кейса, Таймер и Чек-лист этапов (7 колонок) -->
+          <div class="lg:col-span-7 space-y-6">
+            
+            <!-- Таймер спринта -->
+            <div class="card p-5 sm:p-6 bg-[#111111] text-white border-black">
+              <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#ffdd00] text-black font-mono text-[11px] font-bold mb-2">
+                    ТАЙМЕР ДО СТОП-КОДА
+                  </span>
+                  <div id="sprint-timer-display" class="text-3xl sm:text-5xl font-mono font-bold tracking-tight text-white">
+                    47:59:59
+                  </div>
+                  <p class="text-xs text-gray-400 mt-1" id="sprint-timer-status">Спринт активен • Идет разработка прототипа</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <button onclick="toggleTimerPause()" id="btn-timer-toggle" class="btn-primary py-2 px-4 text-xs">
+                    <i class="fa-solid fa-pause"></i> Пауза
+                  </button>
+                  <button onclick="toggleTimerSpeed()" id="btn-timer-speed" class="px-3.5 py-2 rounded-full border border-white/30 text-xs font-mono text-white hover:bg-white/10 transition cursor-pointer" title="Ускорить время для демонстрации">
+                    1x скорость
+                  </button>
+                  <button onclick="resetSprintTimer()" class="px-3.5 py-2 rounded-full border border-white/30 text-xs font-mono text-gray-300 hover:bg-white/10 transition cursor-pointer">
+                    Сброс
+                  </button>
+                </div>
+              </div>
+
+              <!-- Прогресс-бар спринта -->
+              <div class="mt-5">
+                <div class="flex justify-between text-xs font-mono text-gray-400 mb-1.5">
+                  <span>Готовность проекта к питчу</span>
+                  <span id="sprint-progress-text" class="text-[#ffdd00] font-bold">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-white/15 rounded-full overflow-hidden">
+                  <div id="sprint-progress-bar" class="h-full bg-[#ffdd00] transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Карточка ТЗ / Брифа -->
+            <div class="card p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span class="tag-yellow" id="sprint-org">ОРГАНИЗАТОР</span>
+                <span class="text-xs font-mono text-[#666]" id="sprint-meta">Сложность: Middle • 48 часов</span>
+              </div>
+              <h3 class="text-xl font-extrabold text-black mb-2" id="sprint-title">Название кейса</h3>
+              <p class="text-sm text-[#444] leading-relaxed mb-4" id="sprint-description">Описание задачи</p>
+              
+              <div class="bg-[#f5f5f5] rounded-xl p-4 border border-[#e5e5e5]">
+                <div class="eyebrow mb-2 text-black"><i class="fa-solid fa-bullseye mr-1"></i> Ожидаемый артефакт (Deliverable):</div>
+                <p class="text-sm font-medium text-[#222]" id="sprint-deliverable"></p>
+              </div>
+            </div>
+
+            <!-- Дорожная карта спринта (Чек-лист) -->
+            <div class="card p-5 sm:p-6">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <div class="eyebrow">ЭТАПЫ РАБОТЫ КОМАНДЫ</div>
+                  <h3 class="text-lg font-extrabold text-black">Чек-лист прохождения хакатона</h3>
+                </div>
+                <span class="text-xs font-mono bg-[#f5f5f5] px-3 py-1 rounded-full border border-[#e5e5e5]" id="checklist-counter">0 / 6</span>
+              </div>
+
+              <div id="sprint-checklist" class="space-y-2.5">
+                <!-- Рендерится из JS -->
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Правая колонка: Состав сквада, Сдача артефактов и Оценка жюри (5 колонок) -->
+          <div class="lg:col-span-5 space-y-6">
+            
+            <!-- Состав команды в спринте -->
+            <div class="card p-5 sm:p-6">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <div class="eyebrow">РАСПРЕДЕЛЕНИЕ ЗОН ОТВЕТСТВЕННОСТИ</div>
+                  <h3 class="text-lg font-extrabold text-black">Роли в вашем скваде</h3>
+                </div>
+                <button onclick="switchView('teams')" class="text-xs font-bold underline hover:text-black text-[#555]">+ Найти людей</button>
+              </div>
+
+              <div id="sprint-roles-list" class="space-y-2.5 mb-4">
+                <!-- Список ролей -->
+              </div>
+
+              <form onsubmit="addSquadMember(event)" class="flex gap-2">
+                <input type="text" id="new-member-name" placeholder="Имя или @ник" class="form-input py-2 text-xs" required>
+                <select id="new-member-role" class="form-input py-2 text-xs">
+                  <option value="Backend">Backend</option>
+                  <option value="Frontend">Frontend</option>
+                  <option value="ML / Data">ML / Data</option>
+                  <option value="UI/UX Design">UI/UX Design</option>
+                  <option value="Product / Pitch">Product / Pitch</option>
+                </select>
+                <button type="submit" class="btn-primary py-2 px-3.5 text-xs shrink-0">Добавить</button>
+              </form>
+            </div>
+
+            <!-- Сдача решения и AI/Жюри-ревьюер -->
+            <div class="card p-5 sm:p-6 border-2 border-black">
+              <div class="eyebrow text-black mb-1">ФИНАЛЬНЫЙ ЧЕКПОИНТ</div>
+              <h3 class="text-lg font-extrabold text-black mb-3">Сдача решения и оценка жюри</h3>
+              
+              <div class="space-y-3 mb-4">
+                <div>
+                  <label class="block text-xs font-bold text-[#333] mb-1">Ссылка на Git-репозиторий (GitHub / GitLab)</label>
+                  <input type="url" id="sub-repo" oninput="saveSubmissionDraft()" placeholder="https://github.com/team/mvp-solution" class="form-input py-2 text-xs">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-[#333] mb-1">Ссылка на демо / Figma / Презентацию</label>
+                  <input type="url" id="sub-demo" oninput="saveSubmissionDraft()" placeholder="https://figma.com/file/... или https://demo.app" class="form-input py-2 text-xs">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-[#333] mb-1">Elevator Pitch (суть решения в 2 предложениях)</label>
+                  <textarea id="sub-pitch" oninput="saveSubmissionDraft()" rows="2" placeholder="Какую боль решаем, как работает под капотом и какой эффект дает..." class="form-input py-2 text-xs"></textarea>
+                </div>
+              </div>
+
+              <button onclick="evaluateSprintSubmission()" class="btn-primary w-full py-3">
+                <i class="fa-solid fa-gavel"></i> Проверить проект по критериям жюри
+              </button>
+
+              <!-- Результат оценки жюри -->
+              <div id="jury-feedback-box" class="hidden mt-4 pt-4 border-t border-[#e5e5e5] animate-fade-in">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-mono font-bold uppercase text-[#555]">Итоговый балл жюри:</span>
+                  <span id="jury-score-badge" class="badge-active text-sm">0 / 100</span>
+                </div>
+                <div id="jury-verdict-title" class="font-bold text-sm text-black mb-1.5"></div>
+                <ul id="jury-tips-list" class="text-xs text-[#444] space-y-1.5 list-disc pl-4"></ul>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- РАЗДЕЛ 3: ПОИСК КОМАНДЫ (TEAM FINDER)                     -->
+    <!-- ========================================================= -->
+    <section id="view-teams" class="hidden">
+      <div class="grid-pattern border-b border-[#e5e5e5]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="eyebrow mb-1">НЕТВОРКИНГ И СБОР СОСТАВОВ</div>
+              <h2 class="text-2xl sm:text-3xl font-black text-black tracking-tight">Поиск команды на хакатон</h2>
+              <p class="text-sm text-[#555555] mt-1">Присоединяйтесь к сформированным командам, которым не хватает вашей роли, или опубликуйте свою заявку.</p>
+            </div>
+            <button onclick="openTeamPostModal()" class="btn-primary shrink-0">
+              <i class="fa-solid fa-user-plus"></i> Разместить объявление
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-16">
+        <!-- Фильтр по искомой роли -->
+        <div class="flex flex-wrap items-center gap-2 mb-6">
+          <span class="text-xs font-bold text-[#555] mr-1">Кого ищут:</span>
+          <button onclick="filterTeams('all')" class="team-role-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-black text-white cursor-pointer" data-role="all">Все роли</button>
+          <button onclick="filterTeams('Backend')" class="team-role-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#f5f5f5] border border-[#e5e5e5] hover:border-black cursor-pointer" data-role="Backend">Backend</button>
+          <button onclick="filterTeams('Frontend')" class="team-role-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#f5f5f5] border border-[#e5e5e5] hover:border-black cursor-pointer" data-role="Frontend">Frontend</button>
+          <button onclick="filterTeams('ML / AI')" class="team-role-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#f5f5f5] border border-[#e5e5e5] hover:border-black cursor-pointer" data-role="ML / AI">ML / AI</button>
+          <button onclick="filterTeams('UI/UX')" class="team-role-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#f5f5f5] border border-[#e5e5e5] hover:border-black cursor-pointer" data-role="UI/UX">UI/UX Дизайн</button>
+          <button onclick="filterTeams('Product')" class="team-role-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#f5f5f5] border border-[#e5e5e5] hover:border-black cursor-pointer" data-role="Product">Product / PM</button>
+        </div>
+
+        <div id="teams-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Карточки команд рендерятся из JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- РАЗДЕЛ 4: МОИ ЗАЯВКИ И ПРОГРЕСС                           -->
+    <!-- ========================================================= -->
+    <section id="view-my" class="hidden">
+      <div class="grid-pattern border-b border-[#e5e5e5]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div class="eyebrow mb-1">Кабинет Господина Ислама</div>
+          <h2 class="text-2xl sm:text-3xl font-black text-black tracking-tight">Мои регистрации и отклики</h2>
+          <p class="text-sm text-[#555555] mt-1">Все хакатоны на которые вы точно не попадете!!!</p>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-16 space-y-8">
+        <div>
+          <h3 class="text-lg font-extrabold text-black mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-trophy text-[#e6c700]"></i> Заявки на хакатоны
+          </h3>
+          <div id="my-events-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Рендерится из JS -->
+          </div>
+        </div>
+
+        <div class="hairline"></div>
+
+        <div>
+          <h3 class="text-lg font-extrabold text-black mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-paper-plane text-black"></i> Отклики в команды
+          </h3>
+          <div id="my-teams-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Рендерится из JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ФУТЕР -->
+  <footer class="bg-[#111111] text-white border-t border-[#222]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div>
+          <div class="flex items-center gap-2.5 mb-2">
+            <div class="w-8 h-8 rounded-lg bg-[#ffdd00] text-black flex items-center justify-center font-black text-sm">Х/П</div>
+            <span class="font-extrabold text-base tracking-tight">ХАКАТОНЫ.ПРО</span>
+          </div>
+          <p class="text-xs text-gray-400 max-w-md">
+            Онлайн-календарь ИТ-чемпионатов, олимпиад по программированию, дизайну и тренажер командных кейс-спринтов.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-6 text-xs text-gray-400">
+          <button onclick="switchView('catalog')" class="hover:text-[#ffdd00] transition cursor-pointer">Календарь турниров</button>
+          <button onclick="switchView('arena')" class="hover:text-[#ffdd00] transition cursor-pointer">Тренажер кейсов</button>
+          <button onclick="switchView('teams')" class="hover:text-[#ffdd00] transition cursor-pointer">Найти команду</button>
+          <button onclick="openSubmitModal()" class="hover:text-[#ffdd00] transition cursor-pointer">Организаторам</button>
+        </div>
+      </div>
+      <div class="border-t border-white/10 mt-8 pt-6 flex flex-col sm:flex-row justify-between items-center gap-2 text-[11px] font-mono text-gray-500">
+        <span>© 2026 ХАКАТОНЫ.ПРО — Платформа практических IT-соревнований</span>
+        <span>Сделано для разработчиков, дизайнеров и продактов</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- МОДАЛЬНОЕ ОКНО 1: ДЕТАЛИ ХАКАТОНА / КЕЙСА                  -->
+  <!-- ========================================================= -->
+  <div id="event-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-[#e5e5e5] rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl animate-fade-in">
+      <div class="sticky top-0 bg-white border-b border-[#e5e5e5] px-6 py-4 flex items-center justify-between z-10">
+        <div id="modal-badges" class="flex items-center gap-2"></div>
+        <button onclick="closeModal('event-modal')" class="w-8 h-8 rounded-full bg-[#f5f5f5] hover:bg-black hover:text-white flex items-center justify-center transition cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      
+      <div class="p-6 space-y-5">
+        <div>
+          <div class="eyebrow mb-1" id="modal-org">ОРГАНИЗАТОР</div>
+          <h3 class="text-2xl font-black text-black leading-tight" id="modal-title">Заголовок события</h3>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-[#f5f5f5] p-4 rounded-xl border border-[#e5e5e5]">
+          <div>
+            <div class="text-[11px] font-mono text-[#666]">ДАТЫ / СРОК</div>
+            <div class="text-sm font-bold text-black mt-0.5" id="modal-dates">—</div>
+          </div>
+          <div>
+            <div class="text-[11px] font-mono text-[#666]">ПРИЗОВОЙ ФОНД / НАГРАДА</div>
+            <div class="text-sm font-bold text-black mt-0.5" id="modal-prize">—</div>
+          </div>
+          <div>
+            <div class="text-[11px] font-mono text-[#666]">ФОРМАТ И КОМАНДА</div>
+            <div class="text-sm font-bold text-black mt-0.5" id="modal-team-format">—</div>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-mono font-bold uppercase text-[#555] mb-1.5">О задаче и треках</h4>
+          <p class="text-sm text-[#333] leading-relaxed" id="modal-desc"></p>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-mono font-bold uppercase text-[#555] mb-2">Рекомендуемый стек и теги</h4>
+          <div id="modal-tags" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="bg-[#fffdf0] border border-[#ffdd00] rounded-xl p-4">
+          <div class="text-xs font-bold text-black mb-1"><i class="fa-solid fa-list-check mr-1"></i> Что нужно сдать в финале:</div>
+          <p class="text-xs text-[#444]" id="modal-deliverable"></p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-[#e5e5e5]">
+          <button onclick="closeModal('event-modal')" class="btn-ghost">Закрыть</button>
+          <button id="modal-sprint-btn" class="btn-secondary-dark">
+            <i class="fa-solid fa-stopwatch"></i> Открыть в тренажере
+          </button>
+          <button id="modal-register-btn" class="btn-primary">
+            <i class="fa-solid fa-check"></i> Подать заявку
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- МОДАЛЬНОЕ ОКНО 2: ПРЕДЛОЖИТЬ ХАКАТОН / КЕЙС                -->
+  <!-- ========================================================= -->
+  <div id="submit-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-[#e5e5e5] rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl animate-fade-in">
+      <div class="px-6 py-4 border-b border-[#e5e5e5] flex items-center justify-between">
+        <div>
+          <div class="eyebrow">ДОБАВИТЬ В КАЛЕНДАРЬ</div>
+          <h3 class="text-lg font-extrabold text-black">Анонс хакатона или кейса</h3>
+        </div>
+        <button onclick="closeModal('submit-modal')" class="w-8 h-8 rounded-full bg-[#f5f5f5] hover:bg-black hover:text-white flex items-center justify-center transition cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleNewEventSubmit(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold mb-1">Название мероприятия *</label>
+          <input type="text" id="new-ev-title" required placeholder="Например: FinTech AI Challenge 2026" class="form-input">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">Организатор *</label>
+            <input type="text" id="new-ev-org" required placeholder="Компания или ВУЗ" class="form-input">
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Направление *</label>
+            <select id="new-ev-cat" class="form-input">
+              <option value="AI / ML">AI / ML</option>
+              <option value="Разработка">Разработка</option>
+              <option value="Дизайн / UX">Дизайн / UX</option>
+              <option value="Кибербезопасность">Кибербезопасность</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">Формат</label>
+            <select id="new-ev-format" class="form-input">
+              <option value="Онлайн">Онлайн</option>
+              <option value="Офлайн">Офлайн</option>
+              <option value="Гибрид">Гибрид</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Призовой фонд</label>
+            <input type="text" id="new-ev-prize" placeholder="1 000 000 ₽ или Офферы" class="form-input">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Даты проведения *</label>
+          <input type="text" id="new-ev-dates" required placeholder="12–14 декабря 2026" class="form-input">
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Описание задачи и стек *</label>
+          <textarea id="new-ev-desc" required rows="3" placeholder="Кратко опишите треки, задачи и требования к участникам..." class="form-input"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('submit-modal')" class="btn-ghost">Отмена</button>
+          <button type="submit" class="btn-primary">Опубликовать в каталоге</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- МОДАЛЬНОЕ ОКНО 3: РАЗМЕСТИТЬ ОБЪЯВЛЕНИЕ О ПОИСКЕ КОМАНДЫ   -->
+  <!-- ========================================================= -->
+  <div id="team-post-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-[#e5e5e5] rounded-2xl max-w-lg w-full shadow-2xl animate-fade-in">
+      <div class="px-6 py-4 border-b border-[#e5e5e5] flex items-center justify-between">
+        <div>
+          <div class="eyebrow">СБОР СОСТАВА</div>
+          <h3 class="text-lg font-extrabold text-black">Карточка поиска команды / участника</h3>
+        </div>
+        <button onclick="closeModal('team-post-modal')" class="w-8 h-8 rounded-full bg-[#f5f5f5] hover:bg-black hover:text-white flex items-center justify-center transition cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleNewTeamPost(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold mb-1">Название команды или ваше имя *</label>
+          <input type="text" id="tp-name" required placeholder="Команда NullPointer / Алексей (@alex_dev)" class="form-input">
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">На какой хакатон или кейс идете *</label>
+          <input type="text" id="tp-event" required placeholder="AI Agents Battle 2026" class="form-input">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">Кого ищете (Роль) *</label>
+            <select id="tp-role" class="form-input">
+              <option value="Backend">Backend</option>
+              <option value="Frontend">Frontend</option>
+              <option value="ML / AI">ML / AI</option>
+              <option value="UI/UX">UI/UX</option>
+              <option value="Product">Product</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Стек технологий</label>
+            <input type="text" id="tp-stack" placeholder="Python, FastAPI, React" class="form-input">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">О себе и задачах *</label>
+          <textarea id="tp-pitch" required rows="3" placeholder="Нас уже трое (ML, Frontend, PM). Ищем сильного бэкендера для сборки API за 48 часов..." class="form-input"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('team-post-modal')" class="btn-ghost">Отмена</button>
+          <button type="submit" class="btn-primary">Опубликовать</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST УВЕДОМЛЕНИЯ -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT ЛОГИКА ПРИЛОЖЕНИЯ                            -->
+  <!-- ========================================================= -->
+  <script>
+    // 1. БАЗА ДАННЫХ МЕРОПРИЯТИЙ И РЕАЛЬНЫХ КЕЙСОВ
+    const DEFAULT_EVENTS = [
+      {
+        id: 1,
+        title: "AI Agents & LLM Production Hack 2026",
+        organizer: "Yandex Cloud & Хакатоны.про",
+        category: "AI / ML",
+        format: "Онлайн",
+        status: "active",
+        dates: "11–13 декабря 2026",
+        prize: "3 500 000 ₽",
+        teamSize: "2–5 чел.",
+        durationHours: 48,
+        tags: ["Python", "LLM", "RAG", "LangGraph", "FastAPI"],
+        description: "Создание автономных мультиагентных систем для автоматизации клиентской поддержки и анализа финансовой отчетности. Доступ к облачным GPU-кластерам для всех финалистов.",
+        deliverable: "Рабочий прототип API + веб-интерфейс чата с демонстрацией работы на закрытом датасете и презентация архитектуры (до 7 слайдов)."
+      },
+      {
+        id: 2,
+        title: "Кейс-спринт: Антифрод-система реального времени",
+        organizer: "Т-Банк (Архивный боевой кейс)",
+        category: "Разработка",
+        format: "Онлайн",
+        status: "sprint",
+        dates: "48 часов с момента старта",
+        prize: "Тренажер • +500 XP",
+        teamSize: "1–4 чел.",
+        durationHours: 48,
+        tags: ["Go", "Python", "Kafka", "ClickHouse", "Docker"],
+        description: "Реальный кейс финала чемпионата по высоконагруженным системам. Необходимо спроектировать и реализовать сервис скоринга транзакций с задержкой ответа менее 35 мс при потоке 2000 RPS.",
+        deliverable: "Docker-compose сборка сервиса, нагрузочный тест (k6/Locust) с графиками latency и схема хранения данных."
+      },
+      {
+        id: 3,
+        title: "FinTech Design & Product Sprint",
+        organizer: "Альфа-Банк & Британка",
+        category: "Дизайн / UX",
+        format: "Гибрид",
+        status: "active",
+        dates: "18–20 декабря 2026",
+        prize: "1 800 000 ₽ + Fast-track",
+        teamSize: "2–4 чел.",
+        durationHours: 48,
+        tags: ["Figma", "UX Research", "Design System", "CustDev", "Prototyping"],
+        description: "Редизайн сценария управления подписками и семейным бюджетом в мобильном банкинге. Команды проводят экспресс-интервью с пользователями и собирают интерактивный кликабельный прототип.",
+        deliverable: "Кликабельный прототип в Figma, карта пользовательского пути (CJM), результаты 5+ коридорных тестов и питч-дек."
+      },
+      {
+        id: 4,
+        title: "CyberShield CTF & AppSec Arena",
+        organizer: "Positive Technologies",
+        category: "Кибербезопасность",
+        format: "Онлайн",
+        status: "active",
+        dates: "24–26 декабря 2026",
+        prize: "2 500 000 ₽",
+        teamSize: "3–5 чел.",
+        durationHours: 48,
+        tags: ["AppSec", "Linux", "Reverse", "Web Security", "Python"],
+        description: "Командные соревнования формата Attack-Defense и поиск уязвимостей нулевого дня в микросервисной инфраструктуре веб-приложения.",
+        deliverable: "Отчеты по найденным уязвимостям (Write-ups), патчи для закрытия векторов атак и удержание SLA сервисов."
+      },
+      {
+        id: 5,
+        title: "Кейс-спринт: Умный планировщик логистики последней мили",
+        organizer: "Ozon Tech (Боевой кейс)",
+        category: "Разработка",
+        format: "Онлайн",
+        status: "sprint",
+        dates: "72 часа с момента старта",
+        prize: "Тренажер • +650 XP",
+        teamSize: "2–5 чел.",
+        durationHours: 72,
+        tags: ["Algorithms", "Python", "C++", "React", "Maps API"],
+        description: "Решите задачу маршрутизации (VRP) для 120 курьеров с учетом временных окон доставки, пробок и грузоподъемности транспорта. Визуализируйте маршруты на карте.",
+        deliverable: "Алгоритм оптимизации маршрутов, интерактивная карта диспетчера и сравнение метрик пробега с базовым решением."
+      },
+      {
+        id: 6,
+        title: "NeuroMedia & Generative Video Hack",
+        organizer: "VK Tech",
+        category: "AI / ML",
+        format: "Офлайн",
+        status: "active",
+        dates: "15–17 января 2027",
+        prize: "3 000 000 ₽",
+        teamSize: "2–5 чел.",
+        durationHours: 48,
+        tags: ["Computer Vision", "Diffusion", "PyTorch", "WebRTC"],
+        description: "Разработка инструментов генерации и автоматического монтажа вертикального видеоконтента с синхронизацией речи и субтитров в реальном времени.",
+        deliverable: "Демо-стенд с генерацией ролика по текстовому сценарию за < 20 секунд и исходный код пайплайна."
+      },
+      {
+        id: 7,
+        title: "Кейс-спринт: ИИ-ассистент для ревью кода и поиска багов",
+        organizer: "Selectel & GitVerse (Боевой кейс)",
+        category: "AI / ML",
+        format: "Онлайн",
+        status: "sprint",
+        dates: "48 часов с момента старта",
+        prize: "Тренажер • +500 XP",
+        teamSize: "1–4 чел.",
+        durationHours: 48,
+        tags: ["AST", "LLM", "TypeScript", "Git", "CI/CD"],
+        description: "Создайте GitHub/GitLab бота, который анализирует Pull Request, находит логические ошибки, утечки секретов и предлагает готовые патч-коммиты.",
+        deliverable: "Работающий webhook-сервис, протестированный на 10 реальных PR с багами, и метрики точности (Precision/Recall)."
+      },
+      {
+        id: 8,
+        title: "EdTech & Gamification Product Cup",
+        organizer: "Сколково & Нетология",
+        category: "Дизайн / UX",
+        format: "Онлайн",
+        status: "active",
+        dates: "22–24 января 2027",
+        prize: "1 500 000 ₽ + Грант",
+        teamSize: "2–4 чел.",
+        durationHours: 48,
+        tags: ["Product", "React", "Gamification", "Figma", "Analytics"],
+        description: "Проектирование платформы для совместной подготовки студентов к техническим собеседованиям с peer-to-peer тренажерами.",
+        deliverable: "Работающий веб-прототип ключевого пользовательского сценария, юнит-экономика и защита перед инвесторами."
+      },
+      {
+        id: 9,
+        title: "HighLoad Cloud & Kubernetes Challenge",
+        organizer: "МТС Digital",
+        category: "Разработка",
+        format: "Архив",
+        status: "archived",
+        dates: "Завершен • Октябрь 2026",
+        prize: "2 500 000 ₽",
+        teamSize: "2–4 чел.",
+        durationHours: 48,
+        tags: ["Kubernetes", "Go", "Prometheus", "Terraform"],
+        description: "Создание автоскейлера для stateful-приложений в Kubernetes с предсказанием пиков нагрузки на основе исторических метрик.",
+        deliverable: "Helm-чарт, оператор на Go и отчет по нагрузочному тестированию."
+      }
+    ];
+
+    // 2. БАЗА ДАННЫХ ОТКРЫТЫХ КОМАНД (TEAM FINDER)
+    const DEFAULT_TEAMS = [
+      {
+        id: 101,
+        teamName: "Команда «ZeroLatency»",
+        eventTitle: "AI Agents & LLM Production Hack 2026",
+        lookingFor: "Backend",
+        stack: "Python, FastAPI, PostgreSQL, Docker",
+        currentMembers: "3 / 5 чел. (2 ML, 1 PM)",
+        description: "Есть крутой опыт в RAG и LLM-агентах, побеждали в 2 хакатонах осенью. Нужен уверенный бэкендер, который быстро поднимет API, очереди и авторизацию."
+      },
+      {
+        id: 102,
+        teamName: "Сквад «PixelCraft»",
+        eventTitle: "FinTech Design & Product Sprint",
+        lookingFor: "UI/UX",
+        stack: "Figma, Auto-layout, Prototypes, CustDev",
+        currentMembers: "2 / 4 чел. (Product, Frontend)",
+        description: "Ищем продуктового дизайнера, который умеет быстро собирать чистые интерфейсы по дизайн-системе и любит проводить быстрые интервью с юзерами."
+      },
+      {
+        id: 103,
+        teamName: "Дмитрий (@dmitry_ml) и Аня",
+        eventTitle: "Кейс-спринт: Антифрод-система",
+        lookingFor: "Frontend",
+        stack: "React, TypeScript, Tailwind, Recharts",
+        currentMembers: "2 / 4 чел. (Go Backend, Data Engineer)",
+        description: "Бэкенд и поток данных на Kafka мы берем на себя. Нужен фронтендер, чтобы сделать эффектный дашборд мониторинга транзакций в реальном времени для демо."
+      },
+      {
+        id: 104,
+        teamName: "Команда «RootAccess»",
+        eventTitle: "CyberShield CTF & AppSec Arena",
+        lookingFor: "Backend",
+        stack: "Linux, Go, Python, Nginx, SQL",
+        currentMembers: "4 / 5 чел.",
+        description: "Ищем пятого игрока в CTF-состав для закрытия веб-уязвимостей и написания быстрых патчей на Python/Go во время раунда Attack-Defense."
+      },
+      {
+        id: 105,
+        teamName: "Сквад «TensorFlow»",
+        eventTitle: "NeuroMedia & Generative Video Hack",
+        lookingFor: "ML / AI",
+        stack: "PyTorch, ComfyUI, Whisper, FFmpeg",
+        currentMembers: "3 / 5 чел. (Frontend, Backend, PM)",
+        description: "У нас сильная продуктовая и веб-часть, нужен ML-инженер, который поможет завести и оптимизировать инференс моделей генерации видео и аудио."
+      },
+      {
+        id: 106,
+        teamName: "Игорь (@igor_dev)",
+        eventTitle: "EdTech & Gamification Product Cup",
+        lookingFor: "Product",
+        stack: "Pitching, Unit Economics, Miro, Notion",
+        currentMembers: "2 / 4 чел. (Fullstack, Designer)",
+        description: "Мы два разработчика-дизайнера, быстро пилим код, но нужен человек, который упакует идею, посчитает рынок и круто защитит проект на питчинге."
+      }
+    ];
+
+    // ЧЕК-ЛИСТ ЭТАПОВ СПРИНТА
+    const SPRINT_STEPS = [
+      { id: "step1", title: "1. Декомпозиция брифа и фиксация MVP", hint: "Отсечь лишние фичи, оставить 1–2 главных сценария для демо" },
+      { id: "step2", title: "2. Проектирование архитектуры и API-контрактов", hint: "Согласовать форматы JSON между фронтендом и бэкендом" },
+      { id: "step3", title: "3. Интерактивный вайрфрейм / UI-прототип", hint: "Собрать ключевые экраны в Figma для проверки UX" },
+      { id: "step4", title: "4. Сборка рабочего бэкенда и базовой логики", hint: "Поднять репозиторий, задеплоить тестовый стенд" },
+      { id: "step5", title: "5. Интеграция интерфейса и тестирование на данных", hint: "Проверить сквозной сценарий без заглушек" },
+      { id: "step6", title: "6. Питч-дек (7 слайдов) и репетиция 3-минутного демо", hint: "Проблема → Решение → Демо → Технологии → Эффект" }
+    ];
+
+    // 3. СОСТОЯНИЕ ПРИЛОЖЕНИЯ (С СОХРАНЕНИЕМ В LOCALSTORAGE)
+    let state = {
+      events: JSON.parse(localStorage.getItem('hp_events')) || DEFAULT_EVENTS,
+      teams: JSON.parse(localStorage.getItem('hp_teams')) || DEFAULT_TEAMS,
+      registeredEventIds: JSON.parse(localStorage.getItem('hp_reg_events')) || [],
+      appliedTeamIds: JSON.parse(localStorage.getItem('hp_applied_teams')) || [],
+      sprint: JSON.parse(localStorage.getItem('hp_sprint')) || {
+        caseId: 2,
+        secondsLeft: 48 * 3600,
+        isRunning: true,
+        speedMultiplier: 1,
+        completedSteps: ["step1"],
+        squad: [
+          { name: "Вы (Тимлид)", role: "Product / Pitch" },
+          { name: "@alex_py", role: "Backend" }
+        ],
+        submission: {
+          repo: "",
+          demo: "",
+          pitch: ""
+        }
+      },
+      activeTeamRoleFilter: "all"
+    };
+
+    function saveState() {
+      localStorage.setItem('hp_events', JSON.stringify(state.events));
+      localStorage.setItem('hp_teams', JSON.stringify(state.teams));
+      localStorage.setItem('hp_reg_events', JSON.stringify(state.registeredEventIds));
+      localStorage.setItem('hp_applied_teams', JSON.stringify(state.appliedTeamIds));
+      localStorage.setItem('hp_sprint', JSON.stringify(state.sprint));
+      updateCounters();
+    }
+
+    // 4. ПЕРЕКЛЮЧЕНИЕ РАЗДЕЛОВ (TABS)
+    function switchView(viewName) {
+      const views = ['catalog', 'arena', 'teams', 'my'];
+      views.forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+        const navBtn = document.getElementById(`nav-${v}`);
+        const mNavBtn = document.getElementById(`m-nav-${v}`);
+        if (navBtn) navBtn.classList.remove('active');
+        if (mNavBtn) mNavBtn.classList.remove('active');
+      });
+
+      document.getElementById(`view-${viewName}`).classList.remove('hidden');
+      const activeNav = document.getElementById(`nav-${viewName}`);
+      const mActiveNav = document.getElementById(`m-nav-${viewName}`);
+      if (activeNav) activeNav.classList.add('active');
+      if (mActiveNav) mActiveNav.classList.add('active');
+
+      if (viewName === 'arena') renderSprintWorkspace();
+      if (viewName === 'teams') renderTeams();
+      if (viewName === 'my') renderMyDashboard();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 5. РЕНДЕР КАТАЛОГА СОБЫТИЙ
+    function setQuickStatus(status) {
+      document.getElementById('filter-status').value = status;
+      document.querySelectorAll('.quick-pill').forEach(btn => {
+        if (btn.dataset.status === status) {
+          btn.className = 'quick-pill px-3 py-1 rounded-full text-xs font-bold bg-black text-white cursor-pointer';
+        } else {
+          btn.className = 'quick-pill px-3 py-1 rounded-full text-xs font-semibold bg-white border border-[#e5e5e5] text-[#555] hover:border-black cursor-pointer';
+        }
+      });
+      renderCatalog();
+    }
+
+    function resetFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('filter-category').value = 'all';
+      document.getElementById('filter-format').value = 'all';
+      setQuickStatus('all');
+    }
+
+    function renderCatalog() {
+      const query = document.getElementById('search-input').value.toLowerCase().trim();
+      const category = document.getElementById('filter-category').value;
+      const format = document.getElementById('filter-format').value;
+      const status = document.getElementById('filter-status').value;
+
+      const filtered = state.events.filter(ev => {
+        const matchesQuery = !query || 
+          ev.title.toLowerCase().includes(query) || 
+          ev.organizer.toLowerCase().includes(query) ||
+          ev.description.toLowerCase().includes(query) ||
+          ev.tags.some(t => t.toLowerCase().includes(query));
+        
+        const matchesCat = category === 'all' || ev.category === category;
+        const matchesFormat = format === 'all' || ev.format === format;
+        const matchesStatus = status === 'all' || ev.status === status;
+
+        return matchesQuery && matchesCat && matchesFormat && matchesStatus;
+      });
+
+      document.getElementById('results-count').textContent = filtered.length;
+      document.getElementById('stat-active').textContent = state.events.filter(e => e.status === 'active').length;
+      document.getElementById('stat-cases').textContent = state.events.filter(e => e.status === 'sprint').length;
+
+      const grid = document.getElementById('events-grid');
+      const emptyBox = document.getElementById('empty-catalog');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyBox.classList.remove('hidden');
+        return;
+      }
+
+      emptyBox.classList.add('hidden');
+      grid.innerHTML = filtered.map(ev => {
+        const isRegistered = state.registeredEventIds.includes(ev.id);
+        
+        let statusBadge = '';
+        if (ev.status === 'active') {
+          statusBadge = `<span class="badge-active"><span class="w-2 h-2 rounded-full bg-[#22c55e]"></span>РЕГИСТРАЦИЯ</span>`;
+        } else if (ev.status === 'sprint') {
+          statusBadge = `<span class="badge-sprint"><i class="fa-solid fa-bolt"></i>КЕЙС-СПРИНТ</span>`;
+        } else {
+          statusBadge = `<span class="badge-archived">АРХИВ</span>`;
+        }
+
+        const primaryActionBtn = ev.status === 'sprint'
+          ? `<button onclick="startSprintById(${ev.id})" class="btn-primary py-2 px-4 text-xs flex-1">
+               <i class="fa-solid fa-play"></i> Начать спринт
+             </button>`
+          : isRegistered
+            ? `<button onclick="toggleEventRegistration(${ev.id})" class="px-4 py-2 rounded-full text-xs font-bold bg-[#dcfce7] text-[#15803d] border border-[#22c55e] flex-1 cursor-pointer">
+                 <i class="fa-solid fa-check"></i> Вы записаны
+               </button>`
+            : `<button onclick="toggleEventRegistration(${ev.id})" class="btn-primary py-2 px-4 text-xs flex-1">
+                 Участвовать
+               </button>`;
+
+        return `
+          <article class="card p-5 flex flex-col justify-between animate-fade-in">
+            <div>
+              <!-- Верхний ряд: статус и формат -->
+              <div class="flex items-center justify-between gap-2 mb-3">
+                ${statusBadge}
+                <span class="text-xs font-mono font-semibold text-[#666666]">
+                  <i class="fa-solid fa-location-dot mr-1"></i>${ev.format}
+                </span>
+              </div>
+
+              <!-- Организатор -->
+              <div class="eyebrow mb-1">${ev.organizer}</div>
+
+              <!-- Заголовок -->
+              <h3 class="text-lg font-extrabold text-black leading-snug mb-2 cursor-pointer hover:underline" onclick="openEventModal(${ev.id})">
+                ${ev.title}
+              </h3>
+
+              <!-- Краткое описание -->
+              <p class="text-xs text-[#555555] line-clamp-3 leading-relaxed mb-4">
+                ${ev.description}
+              </p>
+
+              <!-- Теги -->
+              <div class="flex flex-wrap gap-1.5 mb-4">
+                <span class="tag-yellow">${ev.category}</span>
+                ${ev.tags.slice(0, 3).map(tag => `<span class="tag-tech">${tag}</span>`).join('')}
+              </div>
+            </div>
+
+            <div>
+              <!-- Метрики: дата и призовой фонд -->
+              <div class="grid grid-cols-2 gap-2 py-3 px-3 bg-[#f5f5f5] rounded-xl border border-[#e5e5e5] mb-4 text-xs">
+                <div>
+                  <div class="text-[10px] font-mono text-[#777]">ДАТЫ / СРОК</div>
+                  <div class="font-bold text-black truncate">${ev.dates}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] font-mono text-[#777]">ПРИЗЫ / НАГРАДА</div>
+                  <div class="font-bold text-black truncate">${ev.prize}</div>
+                </div>
+              </div>
+
+              <!-- Кнопки -->
+              <div class="flex items-center gap-2">
+                <button onclick="openEventModal(${ev.id})" class="btn-ghost py-2 px-3.5 text-xs">
+                  Подробнее
+                </button>
+                ${primaryActionBtn}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // 6. МОДАЛЬНОЕ ОКНО ДЕТАЛЕЙ СОБЫТИЯ
+    function openEventModal(id) {
+      const ev = state.events.find(e => e.id === id);
+      if (!ev) return;
+
+      const isRegistered = state.registeredEventIds.includes(ev.id);
+      document.getElementById('modal-org').textContent = ev.organizer;
+      document.getElementById('modal-title').textContent = ev.title;
+      document.getElementById('modal-dates').textContent = ev.dates;
+      document.getElementById('modal-prize').textContent = ev.prize;
+      document.getElementById('modal-team-format').textContent = `${ev.format} • ${ev.teamSize}`;
+      document.getElementById('modal-desc').textContent = ev.description;
+      document.getElementById('modal-deliverable').textContent = ev.deliverable;
+
+      document.getElementById('modal-badges').innerHTML = ev.status === 'sprint'
+        ? `<span class="badge-sprint">КЕЙС-СПРИНТ</span><span class="tag-yellow">${ev.category}</span>`
+        : `<span class="badge-active">${ev.status === 'active' ? 'РЕГИСТРАЦИЯ ОТКРЫТА' : 'АРХИВ'}</span><span class="tag-yellow">${ev.category}</span>`;
+
+      document.getElementById('modal-tags').innerHTML = ev.tags.map(t => `<span class="tag-tech">${t}</span>`).join('');
+
+      const sprintBtn = document.getElementById('modal-sprint-btn');
+      sprintBtn.onclick = () => {
+        closeModal('event-modal');
+        startSprintById(ev.id);
+      };
+
+      const regBtn = document.getElementById('modal-register-btn');
+      if (ev.status === 'sprint') {
+        regBtn.classList.add('hidden');
+      } else {
+        regBtn.classList.remove('hidden');
+        regBtn.innerHTML = isRegistered 
+          ? `<i class="fa-solid fa-xmark"></i> Отменить заявку`
+          : `<i class="fa-solid fa-check"></i> Подать заявку на участие`;
+        regBtn.onclick = () => {
+          toggleEventRegistration(ev.id);
+          openEventModal(ev.id);
+        };
+      }
+
+      document.getElementById('event-modal').classList.remove('hidden');
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.add('hidden');
+    }
+
+    // 7. РЕГИСТРАЦИЯ НА ХАКАТОН
+    function toggleEventRegistration(id) {
+      const ev = state.events.find(e => e.id === id);
+      if (!ev) return;
+
+      const idx = state.registeredEventIds.indexOf(id);
+      if (idx === -1) {
+        state.registeredEventIds.push(id);
+        showToast(`Заявка на «${ev.title}» отправлена!`, 'success');
+      } else {
+        state.registeredEventIds.splice(idx, 1);
+        showToast(`Заявка на «${ev.title}» отменена`, 'info');
+      }
+
+      saveState();
+      renderCatalog();
+      renderMyDashboard();
+    }
+
+    // 8. ТРЕНАЖЕР РЕАЛЬНЫХ КЕЙСОВ (SPRINT WORKSPACE)
+    let timerInterval = null;
+
+    function initSprintTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (state.sprint.isRunning && state.sprint.secondsLeft > 0) {
+          state.sprint.secondsLeft = Math.max(0, state.sprint.secondsLeft - state.sprint.speedMultiplier);
+          updateTimerDisplay();
+          // Сохраняем раз в 10 тиков
+          if (state.sprint.secondsLeft % 10 === 0) {
+            localStorage.setItem('hp_sprint', JSON.stringify(state.sprint));
+          }
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const total = state.sprint.secondsLeft;
+      const hrs = Math.floor(total / 3600);
+      const mins = Math.floor((total % 3600) / 60);
+      const secs = total % 60;
+      const pad = n => String(n).padStart(2, '0');
+      const display = document.getElementById('sprint-timer-display');
+      if (display) {
+        display.textContent = `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
+      }
+    }
+
+    function toggleTimerPause() {
+      state.sprint.isRunning = !state.sprint.isRunning;
+      const btn = document.getElementById('btn-timer-toggle');
+      const statusText = document.getElementById('sprint-timer-status');
+      if (state.sprint.isRunning) {
+        btn.innerHTML = `<i class="fa-solid fa-pause"></i> Пауза`;
+        statusText.textContent = "Спринт активен • Идет разработка прототипа";
+      } else {
+        btn.innerHTML = `<i class="fa-solid fa-play"></i> Продолжить`;
+        statusText.textContent = "Таймер на паузе";
+      }
+      saveState();
+    }
+
+    function toggleTimerSpeed() {
+      state.sprint.speedMultiplier = state.sprint.speedMultiplier === 1 ? 60 : 1;
+      document.getElementById('btn-timer-speed').textContent = state.sprint.speedMultiplier === 1 ? '1x скорость' : '60x демо-режим';
+      showToast(state.sprint.speedMultiplier === 60 ? 'Включено ускорение времени (1 сек = 1 мин)' : 'Возвращена реальная скорость таймера', 'info');
+    }
+
+    function resetSprintTimer() {
+      const ev = state.events.find(e => e.id === Number(state.sprint.caseId)) || state.events[1];
+      state.sprint.secondsLeft = (ev.durationHours || 48) * 3600;
+      state.sprint.isRunning = true;
+      updateTimerDisplay();
+      saveState();
+      showToast('Таймер спринта сброшен на старт', 'info');
+    }
+
+    function startSprintById(eventId) {
+      const ev = state.events.find(e => e.id === Number(eventId));
+      if (!ev) return;
+      state.sprint.caseId = ev.id;
+      state.sprint.secondsLeft = (ev.durationHours || 48) * 3600;
+      state.sprint.isRunning = true;
+      saveState();
+      switchView('arena');
+      showToast(`Запущен спринт по кейсу «${ev.title}»`, 'success');
+    }
+
+    function selectSprintCase(caseId) {
+      startSprintById(Number(caseId));
+    }
+
+    function renderSprintWorkspace() {
+      // Заполняем селектор кейсов
+      const selector = document.getElementById('sprint-case-selector');
+      selector.innerHTML = state.events.map(ev => 
+        `<option value="${ev.id}" ${ev.id === Number(state.sprint.caseId) ? 'selected' : ''}>${ev.title}</option>`
+      ).join('');
+
+      const currentCase = state.events.find(e => e.id === Number(state.sprint.caseId)) || state.events[1];
+      document.getElementById('sprint-org').textContent = currentCase.organizer;
+      document.getElementById('sprint-meta').textContent = `${currentCase.category} • Лимит: ${currentCase.durationHours || 48} ч.`;
+      document.getElementById('sprint-title').textContent = currentCase.title;
+      document.getElementById('sprint-description').textContent = currentCase.description;
+      document.getElementById('sprint-deliverable').textContent = currentCase.deliverable;
+
+      updateTimerDisplay();
+
+      // Рендер чек-листа этапов
+      const checklistContainer = document.getElementById('sprint-checklist');
+      checklistContainer.innerHTML = SPRINT_STEPS.map(step => {
+        const isChecked = state.sprint.completedSteps.includes(step.id);
+        return `
+          <label class="flex items-start gap-3 p-3 rounded-xl border ${isChecked ? 'bg-[#fffdf0] border-[#ffdd00]' : 'bg-white border-[#e5e5e5]'} cursor-pointer transition hover:border-black">
+            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleSprintStep('${step.id}')" class="mt-0.5">
+            <div class="flex-1">
+              <div class="text-sm font-bold ${isChecked ? 'line-through text-[#666]' : 'text-black'}">${step.title}</div>
+              <div class="text-xs text-[#666] mt-0.5">${step.hint}</div>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      // Прогресс-бар
+      const percent = Math.round((state.sprint.completedSteps.length / SPRINT_STEPS.length) * 100);
+      document.getElementById('sprint-progress-text').textContent = `${percent}%`;
+      document.getElementById('sprint-progress-bar').style.width = `${percent}%`;
+      document.getElementById('checklist-counter').textContent = `${state.sprint.completedSteps.length} / ${SPRINT_STEPS.length}`;
+
+      // Рендер ролей сквада
+      const rolesList = document.getElementById('sprint-roles-list');
+      rolesList.innerHTML = state.sprint.squad.map((m, idx) => `
+        <div class="flex items-center justify-between px-3 py-2 bg-[#f5f5f5] rounded-xl border border-[#e5e5e5]">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-full bg-black text-[#ffdd00] font-mono text-xs font-bold flex items-center justify-center">
+              ${m.name.charAt(0).toUpperCase()}
+            </div>
+            <div>
+              <div class="text-xs font-bold text-black">${m.name}</div>
+              <div class="text-[11px] font-mono text-[#666]">${m.role}</div>
+            </div>
+          </div>
+          ${idx > 0 ? `<button onclick="removeSquadMember(${idx})" class="text-xs text-[#888] hover:text-red-600 cursor-pointer"><i class="fa-solid fa-trash-can"></i></button>` : '<span class="text-[10px] font-mono bg-white px-2 py-0.5 rounded border border-[#e5e5e5]">Капитан</span>'}
+        </div>
+      `).join('');
+
+      // Подстановка черновика сабмита
+      document.getElementById('sub-repo').value = state.sprint.submission.repo || '';
+      document.getElementById('sub-demo').value = state.sprint.submission.demo || '';
+      document.getElementById('sub-pitch').value = state.sprint.submission.pitch || '';
+    }
+
+    function toggleSprintStep(stepId) {
+      const idx = state.sprint.completedSteps.indexOf(stepId);
+      if (idx === -1) {
+        state.sprint.completedSteps.push(stepId);
+      } else {
+        state.sprint.completedSteps.splice(idx, 1);
+      }
+      saveState();
+      renderSprintWorkspace();
+    }
+
+    function addSquadMember(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById('new-member-name');
+      const roleSelect = document.getElementById('new-member-role');
+      if (!nameInput.value.trim()) return;
+
+      state.sprint.squad.push({
+        name: nameInput.value.trim(),
+        role: roleSelect.value
+      });
+      nameInput.value = '';
+      saveState();
+      renderSprintWorkspace();
+      showToast('Участник добавлен в состав сквада', 'success');
+    }
+
+    function removeSquadMember(idx) {
+      state.sprint.squad.splice(idx, 1);
+      saveState();
+      renderSprintWorkspace();
+    }
+
+    function saveSubmissionDraft() {
+      state.sprint.submission = {
+        repo: document.getElementById('sub-repo').value.trim(),
+        demo: document.getElementById('sub-demo').value.trim(),
+        pitch: document.getElementById('sub-pitch').value.trim()
+      };
+      localStorage.setItem('hp_sprint', JSON.stringify(state.sprint));
+    }
+
+    function evaluateSprintSubmission() {
+      saveSubmissionDraft();
+      const { repo, demo, pitch } = state.sprint.submission;
+      const stepsDone = state.sprint.completedSteps.length;
+      const squadCount = state.sprint.squad.length;
+
+      let score = 0;
+      const tips = [];
+
+      // Оценка этапов (до 40 баллов)
+      score += Math.round((stepsDone / SPRINT_STEPS.length) * 40);
+      if (stepsDone < SPRINT_STEPS.length) {
+        tips.push(`Закрыто ${stepsDone} из ${SPRINT_STEPS.length} этапов дорожной карты — завершите оставшиеся пункты перед стоп-кодом.`);
+      } else {
+        tips.push('Все этапы разработки и подготовки питча выполнены на 100%.');
+      }
+
+      // Оценка репозитория (20 баллов)
+      if (repo.startsWith('http')) {
+        score += 20;
+      } else {
+        tips.push('Добавьте валидную ссылку на Git-репозиторий с README и инструкцией запуска.');
+      }
+
+      // Оценка демо/прототипа (20 баллов)
+      if (demo.startsWith('http')) {
+        score += 20;
+      } else {
+        tips.push('Прикрепите ссылку на кликабельный прототип Figma или задеплоенное демо.');
+      }
+
+      // Оценка питча (15 баллов)
+      if (pitch.length >= 30) {
+        score += 15;
+      } else {
+        tips.push('Распишите Elevator Pitch подробнее: укажите целевую метрику и технологическую фишку.');
+      }
+
+      // Бонус за кросс-функциональность команды (5 баллов)
+      if (squadCount >= 3) {
+        score += 5;
+      } else {
+        tips.push('Рекомендуем добрать еще 1–2 роли в команду для ускорения верстки и упаковки питча.');
+      }
+
+      const box = document.getElementById('jury-feedback-box');
+      const badge = document.getElementById('jury-score-badge');
+      const verdict = document.getElementById('jury-verdict-title');
+      const list = document.getElementById('jury-tips-list');
+
+      box.classList.remove('hidden');
+      badge.textContent = `${score} / 100 баллов`;
+
+      if (score >= 85) {
+        verdict.textContent = '🏆 Уровень финалиста! Проект готов к защите перед жюри.';
+      } else if (score >= 55) {
+        verdict.textContent = '⚡ Хороший базовый прототип, но есть зоны риска на питчинге.';
+      } else {
+        verdict.textContent = '🛠️ Сырой черновик: высокий риск не пройти технический скрининг.';
+      }
+
+      list.innerHTML = tips.map(t => `<li>${t}</li>`).join('');
+      showToast(`Проверка завершена: ${score} из 100 баллов`, 'success');
+    }
+
+    // 9. ПОИСК КОМАНДЫ (TEAM FINDER)
+    function filterTeams(role) {
+      state.activeTeamRoleFilter = role;
+      document.querySelectorAll('.team-role-pill').forEach(btn => {
+        if (btn.dataset.role === role) {
+          btn.className = 'team-role-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-black text-white cursor-pointer';
+        } else {
+          btn.className = 'team-role-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#f5f5f5] border border-[#e5e5e5] hover:border-black cursor-pointer';
+        }
+      });
+      renderTeams();
+    }
+
+    function renderTeams() {
+      const grid = document.getElementById('teams-grid');
+      const filtered = state.activeTeamRoleFilter === 'all'
+        ? state.teams
+        : state.teams.filter(t => t.lookingFor === state.activeTeamRoleFilter);
+
+      grid.innerHTML = filtered.map(team => {
+        const isApplied = state.appliedTeamIds.includes(team.id);
+        return `
+          <div class="card p-5 flex flex-col justify-between animate-fade-in">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="badge-active">ИЩЕМ: ${team.lookingFor.toUpperCase()}</span>
+                <span class="text-xs font-mono text-[#666]">${team.currentMembers}</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-black mb-1">${team.teamName}</h3>
+              <div class="text-xs font-semibold text-[#555] mb-3">
+                <i class="fa-solid fa-trophy text-[#e6c700] mr-1"></i> ${team.eventTitle}
+              </div>
+              <p class="text-xs text-[#444] leading-relaxed mb-4">${team.description}</p>
+            </div>
+            <div>
+              <div class="bg-[#f5f5f5] px-3 py-2 rounded-xl border border-[#e5e5e5] mb-4">
+                <div class="text-[10px] font-mono text-[#777]">СТЕК ЗАДАЧИ</div>
+                <div class="text-xs font-mono font-semibold text-black">${team.stack}</div>
+              </div>
+              <button onclick="toggleTeamApplication(${team.id})" class="${isApplied ? 'w-full py-2.5 rounded-full text-xs font-bold bg-[#dcfce7] text-[#15803d] border border-[#22c55e] cursor-pointer' : 'btn-primary w-full py-2.5 text-xs'}">
+                ${isApplied ? '<i class="fa-solid fa-check mr-1"></i> Отклик отправлен' : '<i class="fa-solid fa-paper-plane mr-1"></i> Откликнуться в команду'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleTeamApplication(teamId) {
+      const team = state.teams.find(t => t.id === teamId);
+      if (!team) return;
+
+      const idx = state.appliedTeamIds.indexOf(teamId);
+      if (idx === -1) {
+        state.appliedTeamIds.push(teamId);
+        showToast(`Отклик в «${team.teamName}» отправлен капитану!`, 'success');
+      } else {
+        state.appliedTeamIds.splice(idx, 1);
+        showToast(`Отклик в «${team.teamName}» отозван`, 'info');
+      }
+      saveState();
+      renderTeams();
+      renderMyDashboard();
+    }
+
+    // 10. ДОБАВЛЕНИЕ НОВЫХ СОБЫТИЙ И ОБЪЯВЛЕНИЙ
+    function openSubmitModal() {
+      document.getElementById('submit-modal').classList.remove('hidden');
+    }
+
+    function handleNewEventSubmit(e) {
+      e.preventDefault();
+      const newEvent = {
+        id: Date.now(),
+        title: document.getElementById('new-ev-title').value.trim(),
+        organizer: document.getElementById('new-ev-org').value.trim(),
+        category: document.getElementById('new-ev-cat').value,
+        format: document.getElementById('new-ev-format').value,
+        status: "active",
+        dates: document.getElementById('new-ev-dates').value.trim(),
+        prize: document.getElementById('new-ev-prize').value.trim() || "Призы и мерч",
+        teamSize: "2–5 чел.",
+        durationHours: 48,
+        tags: [document.getElementById('new-ev-cat').value, "MVP", "2026"],
+        description: document.getElementById('new-ev-desc').value.trim(),
+        deliverable: "Рабочий прототип репозитория и презентация решения (до 7 слайдов)."
+      };
+
+      state.events.unshift(newEvent);
+      saveState();
+      renderCatalog();
+      closeModal('submit-modal');
+      e.target.reset();
+      showToast('Хакатон успешно добавлен в общий календарь!', 'success');
+    }
+
+    function openTeamPostModal() {
+      document.getElementById('team-post-modal').classList.remove('hidden');
+    }
+
+    function handleNewTeamPost(e) {
+      e.preventDefault();
+      const newTeam = {
+        id: Date.now(),
+        teamName: document.getElementById('tp-name').value.trim(),
+        eventTitle: document.getElementById('tp-event').value.trim(),
+        lookingFor: document.getElementById('tp-role').value,
+        stack: document.getElementById('tp-stack').value.trim() || "Гибкий стек",
+        currentMembers: "Новый набор",
+        description: document.getElementById('tp-pitch').value.trim()
+      };
+
+      state.teams.unshift(newTeam);
+      saveState();
+      renderTeams();
+      closeModal('team-post-modal');
+      e.target.reset();
+      showToast('Объявление опубликовано в разделе «Поиск команды»!', 'success');
+    }
+
+    // 11. ЛИЧНЫЙ КАБИНЕТ (МОИ ЗАЯВКИ)
+    function renderMyDashboard() {
+      const myEvents = state.events.filter(e => state.registeredEventIds.includes(e.id));
+      const myTeams = state.teams.filter(t => state.appliedTeamIds.includes(t.id));
+
+      const evContainer = document.getElementById('my-events-list');
+      if (myEvents.length === 0) {
+        evContainer.innerHTML = `<div class="p-6 bg-[#f5f5f5] rounded-xl border border-[#e5e5e5] text-sm text-[#666] col-span-2">Вы пока не подали ни одной заявки на хакатоны. Перейдите в каталог, чтобы выбрать турнир.</div>`;
+      } else {
+        evContainer.innerHTML = myEvents.map(ev => `
+          <div class="card p-4 flex items-center justify-between gap-4">
+            <div>
+              <div class="eyebrow">${ev.organizer}</div>
+              <div class="font-bold text-black text-base">${ev.title}</div>
+              <div class="text-xs text-[#555] mt-1">${ev.dates} • ${ev.prize}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="startSprintById(${ev.id})" class="btn-ghost text-xs py-1.5 px-3">В тренажер</button>
+              <button onclick="toggleEventRegistration(${ev.id})" class="text-xs text-red-600 font-semibold hover:underline px-2 cursor-pointer">Отменить</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const tmContainer = document.getElementById('my-teams-list');
+      if (myTeams.length === 0) {
+        tmContainer.innerHTML = `<div class="p-6 bg-[#f5f5f5] rounded-xl border border-[#e5e5e5] text-sm text-[#666] col-span-2">У вас нет активных откликов в команды.</div>`;
+      } else {
+        tmContainer.innerHTML = myTeams.map(tm => `
+          <div class="card p-4 flex items-center justify-between gap-4">
+            <div>
+              <span class="tag-yellow mb-1 inline-block">Роль: ${tm.lookingFor}</span>
+              <div class="font-bold text-black text-base">${tm.teamName}</div>
+              <div class="text-xs text-[#555] mt-0.5">${tm.eventTitle}</div>
+            </div>
+            <button onclick="toggleTeamApplication(${tm.id})" class="text-xs text-red-600 font-semibold hover:underline shrink-0 cursor-pointer">Отозвать</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    // 12. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ (СЧЕТЧИКИ И TOAST)
+    function updateCounters() {
+      const total = state.registeredEventIds.length + state.appliedTeamIds.length;
+      document.getElementById('my-count-badge').textContent = total;
+      document.getElementById('m-my-count-badge').textContent = total;
+
+      const sprintDot = document.getElementById('active-sprint-dot');
+      if (state.sprint.isRunning) {
+        sprintDot.classList.remove('hidden');
+      } else {
+        sprintDot.classList.add('hidden');
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const icon = type === 'success' 
+        ? '<i class="fa-solid fa-circle-check text-[#22c55e]"></i>' 
+        : '<i class="fa-solid fa-circle-info text-[#ffdd00]"></i>';
+
+      toast.className = 'bg-[#111111] text-white text-xs font-medium px-4 py-3 rounded-xl shadow-xl border border-white/15 flex items-center gap-2.5 animate-fade-in';
+      toast.innerHTML = `${icon}<span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+    // ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ
+    window.addEventListener('DOMContentLoaded', () => {
+      updateCounters();
+      renderCatalog();
+      initSprintTimer();
+    });
+  </script>
+</body>
+</html>
